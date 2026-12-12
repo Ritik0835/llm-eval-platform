@@ -1,0 +1,45 @@
+# Decision log
+
+All entries dated 2026-12-12 unless stated. No scores existed when entries 6 to 9 were written.
+
+## 1. Scope
+A test harness for LLM applications: versioned suite, runner, scorers, comparator, reports, CI gate. Not a chatbot, not model training, not a web dashboard in v1.
+
+## 2. Environment
+Python 3.14.8 in a virtual environment. Dependencies pinned in requirements.txt (httpx, pydantic, numpy, pytest).
+
+## 3. Commit signing
+Commits are signed with an SSH key and must show Verified on GitHub. Signing key and GitHub login key are separate.
+
+## 4. Target and contract
+First target is the fastapi-docs-rag project. The runner calls its /ask endpoint through one adapter (targets/rag_adapter.py) with explicit timeouts. Generator: Groq, openai/gpt-oss-120b, temperature 0.
+
+## 5. Judge model and provider
+Judge: Google Gemini, model gemini-3.1-flash-lite, fixed for the whole project. Reason: it must come from a different provider than the generator (Groq). I rejected gemini-3.6-flash and gemini-3.8-flash because the free tier allows only 5 requests/min and 20 requests/day on them. Free-tier limits for gemini-3.1-flash-lite on 2026-12-12: 15 requests/min, 500 requests/day. The judge is never switched mid-project; changing it means a new dated entry and a new calibration.
+
+## 6. Judge agreement threshold (set before any scores)
+The judge is trusted only if agreement with my blind labels is at least 80% AND Cohen's kappa is at least 0.6 on 40 answers. If it falls short, I revise the rubric once, then re-test on a fresh set of 20 answers and report both results, including the failed first attempt.
+
+## 7. Noise method (set before any scores)
+Run the baseline configuration 5 times on the full suite. For each category, the noise band is the max minus min of the pass rate across those 5 runs.
+
+## 8. Regression rule (set before any scores)
+A regression is a category pass rate that drops by more than that category's noise band versus the last accepted run. Judged per category, never only on the overall number. A drop inside the band is not reported as a regression.
+
+## 9. Holdout set
+20 cases are held out. I never look at their scores while tuning the target and never use them to change the rubric. Holdout results are reported separately.
+
+## 10. Suite versioning
+Suite v1.0 is frozen with a SHA-256 hash in SUITE_HASH.txt. Any later edit creates v1.1 with a new hash and a changelog line.
+
+## 11. Results store and statistics
+SQLite (standard library) for results. numpy plus a small hand-written bootstrap for statistics. No MLflow.
+
+## 12. CI design
+CI runs a smoke subset of about 20 cases on pull requests, replaying recorded target outputs so no paid calls are made. The full suite runs on demand only.
+
+## 13. Rejected alternatives
+- Web dashboard: scope creep, a stretch goal only after v1 is pushed.
+- Multi-app support: the same.
+- Automatic prompt tuning: it would blur what the harness measures.
+- Using a Groq model as judge: not independent of the generator.
