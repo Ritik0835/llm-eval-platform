@@ -69,3 +69,5 @@ Target total is 100 cases: 50 answerable, 15 unanswerable, 15 multi-fact, 10 cit
 
 ## 19. RAG synthetic labels are not trusted (added 2026-12-13)
 RAG synthetic section labels can point to the wrong section (syn-033 pointed to Define File Parameters, but the answer is in File Parameters with UploadFile). Every gold section in this suite is checked by hand against the section text, and corrections are noted in the case notes. Rejected as answerable: syn-012, because its own section does not state what happens when a wildcard origin is combined with allow_credentials.
+
+Rejected as answerable (added 2026-12-13): syn-114, because its section only shows a string detail and never says whether a dict or list is allowed. Another RAG label that does not match its question.
