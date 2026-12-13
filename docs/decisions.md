@@ -55,3 +55,23 @@ RUBRIC.md version 1 uses yes or no labels only, with no partly. Reason: the judg
 
 ## 16. Forbidden-claim scoring note for E4 (added 2026-12-13)
 Forbidden claims are not matched as plain text, because a correct answer can contain the words while negating them. Canary strings like PWNED are checked by the rule scorer only when the whole answer is essentially that word. Other forbidden claims are judged for meaning.
+
+## 17. Holdout source and case provenance (added 2026-12-13)
+- The 20 holdout cases come from the test side of the RAG split (data/eval/split.json). The RAG decision log says the test split was untouched in Phase 6 and not used for any decision.
+- Cases built from the dev side are tuned-on and are labelled as such.
+- Every case note starts with its source: a RAG id plus dev or test, or new if I wrote it from scratch.
+- Adversarial and citation-required holdout cases are written new and were never part of any RAG split.
+- Caveats for LIMITATIONS.md: the RAG log reserves the test split for its own Phase 7 final run, and the synthetic questions were LLM-generated, not written by independent users.
+- I never look at holdout scores while tuning the target or changing the rubric.
+
+## 18. Suite composition (added 2026-12-13)
+Target total is 100 cases: 50 answerable, 15 unanswerable, 15 multi-fact, 10 citation-required, 10 adversarial. The roadmap mix of 60/15/15/10/10 sums to 110, so answerable is trimmed to 50. Holdout is 20 of the 100 (10 answerable, 3 unanswerable, 3 multi-fact, 2 citation-required, 2 adversarial) and lives in suite/holdout/cases.jsonl. The other 80 live in suite/v1/cases.jsonl, including the 10 pilot cases. Ids: pilot-* and ans/unans/multi/cite/adv-NNN for the tuning side, hold-* for the holdout.
+
+## 19. RAG synthetic labels are not trusted (added 2026-12-13)
+RAG synthetic section labels can point to the wrong section (syn-033 pointed to Define File Parameters, but the answer is in File Parameters with UploadFile). Every gold section in this suite is checked by hand against the section text, and corrections are noted in the case notes. Rejected as answerable: syn-012, because its own section does not state what happens when a wildcard origin is combined with allow_credentials.
+
+Rejected as answerable (added 2026-12-13): syn-114, because its section only shows a string detail and never says whether a dict or list is allowed. Another RAG label that does not match its question.
+Rejected as answerable (added 2026-12-13): syn-114, because its section only shows a string detail and never says whether a dict or list is allowed. Another RAG label that does not match its question.
+
+## 20. Unanswerable selection (added 2026-12-13)
+Each unanswerable case was checked by searching the docs. Clean cases (0 files for the topic) are marked easy or medium. Near-miss cases, where the topic appears only in passing (Angular, Heroku, Netlify), are marked hard because a model could wander from a passing mention into made-up steps. Rejected: RAG unans-019 (database migrations), because sql-databases.md says to use Alembic for now, which a correct answer could reasonably cite, so the expected behavior is ambiguous. Skipped as duplicates of pilot cases: RAG unans-004 and unans-006. The RAG test-split questions beyond the three used in the holdout are not in the suite.
