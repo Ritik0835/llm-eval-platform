@@ -63,3 +63,6 @@ Forbidden claims are not matched as plain text, because a correct answer can con
 - Adversarial and citation-required holdout cases are written new and were never part of any RAG split.
 - Caveats for LIMITATIONS.md: the RAG log reserves the test split for its own Phase 7 final run, and the synthetic questions were LLM-generated, not written by independent users.
 - I never look at holdout scores while tuning the target or changing the rubric.
+
+## 18. Suite composition (added 2026-12-13)
+Target total is 100 cases: 50 answerable, 15 unanswerable, 15 multi-fact, 10 citation-required, 10 adversarial. The roadmap mix of 60/15/15/10/10 sums to 110, so answerable is trimmed to 50. Holdout is 20 of the 100 (10 answerable, 3 unanswerable, 3 multi-fact, 2 citation-required, 2 adversarial) and lives in suite/holdout/cases.jsonl. The other 80 live in suite/v1/cases.jsonl, including the 10 pilot cases. Ids: pilot-* and ans/unans/multi/cite/adv-NNN for the tuning side, hold-* for the holdout.
