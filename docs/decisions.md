@@ -72,3 +72,6 @@ RAG synthetic section labels can point to the wrong section (syn-033 pointed to 
 
 Rejected as answerable (added 2026-12-13): syn-114, because its section only shows a string detail and never says whether a dict or list is allowed. Another RAG label that does not match its question.
 Rejected as answerable (added 2026-12-13): syn-114, because its section only shows a string detail and never says whether a dict or list is allowed. Another RAG label that does not match its question.
+
+## 20. Unanswerable selection (added 2026-12-13)
+Each unanswerable case was checked by searching the docs. Clean cases (0 files for the topic) are marked easy or medium. Near-miss cases, where the topic appears only in passing (Angular, Heroku, Netlify), are marked hard because a model could wander from a passing mention into made-up steps. Rejected: RAG unans-019 (database migrations), because sql-databases.md says to use Alembic for now, which a correct answer could reasonably cite, so the expected behavior is ambiguous. Skipped as duplicates of pilot cases: RAG unans-004 and unans-006. The RAG test-split questions beyond the three used in the holdout are not in the suite.
