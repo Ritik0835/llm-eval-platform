@@ -1,0 +1,7 @@
+suite_version: 1.0
+frozen_on: 2026-12-16
+tuning_sha256: 25290dd0da3b783a35c084900a28d4f58190c64d2f3e12c29391ac3a740bb821
+holdout_sha256: 4720e22d72cc305ee03895e8eaefefe547a69c388e5d5003a3ce43b5ec442aaa
+suite_sha256: 0eeaa64d4e12aea1e9814b89eb0c91d0aa6a1bf918e4770736f7165f8e0b5e21
+tuning_cases: 80
+holdout_cases: 20
