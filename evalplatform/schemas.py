@@ -63,6 +63,8 @@ class RunRecord(BaseModel):
     judge_scores: dict[str, str] = Field(default_factory=dict)
     judge_model: str | None = None
     rubric_version: str | None = None
+    attempt: int = 1
+    result: "TargetResult | None" = None
 
 
 class CategoryResult(BaseModel):
@@ -102,3 +104,4 @@ class TargetResult(BaseModel):
     server_latency_ms: float | None = None
     client_latency_ms: float
     error: str | None = None
+RunRecord.model_rebuild()
