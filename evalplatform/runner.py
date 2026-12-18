@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--cases", default="all", choices=["tuning", "holdout", "all"])
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--per-minute", type=int, default=4)
+    ap.add_argument("--per-minute", type=int, default=2)
     ap.add_argument("--per-hour", type=int, default=38)
     ap.add_argument("--max-attempts", type=int, default=3)
     ap.add_argument("--stop-after", type=int, default=3)
@@ -96,6 +96,8 @@ def main():
         old = json.loads(meta_path.read_text())
         if old["suite_hash"] != suite_hash:
             raise SystemExit("This run used a different suite. Use a new run id.")
+        if old["rag_commit"] != commit:
+            raise SystemExit("This run used RAG commit " + old["rag_commit"] + ". Use a new run id.")
     else:
         meta = {
             "run_id": args.run_id,
