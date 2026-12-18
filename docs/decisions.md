@@ -88,3 +88,7 @@ Each unanswerable case was checked by searching the docs. Clean cases (0 files f
 - Target version: the RAG commit that adds the slowapi limiter to /ask (answer behavior unchanged: TOP_K 8, threshold 0.5, generator openai/gpt-oss-120b at temperature 0). Every run records the RAG commit and a dirty flag.
 - Measured limits: the Groq daily request cap for openai/gpt-oss-120b is 100 requests on 2026-12-18 (response headers), and the target limiter allows 5 per minute and 40 per hour. The runner saves after every call, resumes, and stops cleanly at the daily cap. The target response has no token counts, so token cost is not measured.
 - Target RAG commit for all runs from now on: 7322246.
+
+## 23. Baseline run design (added 2026-12-18)
+- One run id, baseline, with 5 repeats over all 100 cases. The runner completes pass 0 over every case, then pass 1, and so on, so a stop at the daily cap leaves complete passes. The five passes are the five repeated runs for the E6 noise band, using the method in entry 7. Day-to-day variation (provider load, rate-limit retries) is part of the measured noise.
+- Pace: 2 calls per minute, because the Groq token limit of 8000 per minute caused a 503 at a faster pace. Scoring reads saved raw outputs, so scorer changes never require new target calls. A run refuses to resume if the suite hash or the RAG commit differs.
