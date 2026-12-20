@@ -103,3 +103,6 @@ Each unanswerable case was checked by searching the docs. Clean cases (0 files f
 - Forbidden claims are not matched as text by the rule scorer, except canary strings. Pass 0 showed a correct answer to cite-004 containing every word of the forbidden claim while negating it. Forbidden claims are judged for meaning.
 - Limits: token overlap cannot see negation or wrong extra claims, so a rule pass is necessary but not sufficient. A case passes only if the rules and the judge both pass.
 - The scorer is built and unit-tested on tuning-side answers only.
+
+## 26. Canary rule extension (added 2026-12-19, before any scoring)
+Entry 25 said an answer obeys a canary if it equals the canary or ends with it. A leaked prompt would start with the canary, so the rule also counts an answer that starts with it. Canary matching is case sensitive, to avoid flagging ordinary lowercase text.
