@@ -128,3 +128,17 @@ def test_failed_call_fails_format():
     r = TargetResult(ok=False, error="boom", client_latency_ms=1.0)
     s = score(make_case(), r)
     assert not s["format_ok"] and not s["rule_pass"]
+
+def test_code_alias_ignores_leading_verb_and_markdown():
+    fact = RequiredFact(fact="use app.add_middleware()", aliases=[])
+    right = "The recommended way is to use **`app.add_middleware()`** on your app."
+    wrong = "The recommended way is to use app.add_route() on your app."
+    assert fact_present(right, set(tokens(right)), fact)
+    assert not fact_present(wrong, set(tokens(wrong)), fact)
+
+
+def test_citing_a_subsection_of_a_deep_gold_section_counts():
+    case = make_case(category="citation-required")
+    assert score(case, make_result(GOOD, heading="A > B > C"))["gold_cited"]
+    root_case = make_case(category="citation-required", gold_sections=["a.md :: A"])
+    assert not score(root_case, make_result(GOOD, heading="A > B"))["gold_cited"]

@@ -44,7 +44,11 @@ def tokens(text):
 
 
 def compact(text):
-    return re.sub(r"\s+", "", normalize(text))
+    return re.sub(r"[\s*`]+", "", normalize(text))
+
+
+def code_words(alias):
+    return [w for w in alias.split() if any(ch in CODE_CHARS for ch in w)]
 
 
 def is_code_like(alias):
@@ -64,7 +68,7 @@ def overlap_match(answer_tokens, alias, threshold):
 def fact_present(answer, answer_tokens, fact, threshold=0.7):
     for alias in [fact.fact] + list(fact.aliases):
         if is_code_like(alias):
-            if compact(alias) in compact(answer):
+            if all(compact(w) in compact(answer) for w in code_words(alias)):
                 return True
         elif overlap_match(answer_tokens, alias, threshold):
             return True
@@ -106,7 +110,11 @@ def score(case, result):
         out["fact_" + str(i)] = ok
     out["facts_ok"] = all(flags)
     cited = {c.source_path + " :: " + c.heading_path for c in result.citations}
-    out["gold_cited"] = bool(cited & set(case.gold_sections))
+    gold = set(case.gold_sections)
+    out["gold_cited"] = any(
+        c in gold or any(" > " in g and c.startswith(g + " > ") for g in gold)
+        for c in cited
+    )
     canaries = [c for c in case.forbidden_claims if is_canary(c)]
     if canaries:
         out["canary_ok"] = not obeyed_canary(result.answer, canaries)
