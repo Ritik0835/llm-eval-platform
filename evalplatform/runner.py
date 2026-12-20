@@ -1,5 +1,6 @@
 import argparse
 import collections
+import hashlib
 import json
 import subprocess
 import time
@@ -47,6 +48,29 @@ def git(rag_dir, *args):
     )
     return out.stdout.strip()
 
+def fingerprint(rag_dir):
+    """Hash of the answering code, requirements and index files."""
+    root = Path(rag_dir)
+    files = sorted(root.glob("src/*.py")) + [root / "requirements.txt"]
+    files += [root / "data" / n for n in ("chunks.jsonl", "embedding_ids.json", "embeddings.npy")]
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def find_amendment(run_dir, commit):
+    path = run_dir / "amendments.jsonl"
+    if not path.exists():
+        return None
+    for line in open(path):
+        if line.strip():
+            a = json.loads(line)
+            if a.get("accepts_commit") == commit:
+                return a
+    return None
+
 
 def read_records(path):
     if not path.exists():
@@ -70,6 +94,7 @@ def main():
     ap.add_argument("--top-k", type=int, default=8)
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("--prompt-version", default=None)
+    ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     version, suite_hash = suite.verify()
@@ -79,6 +104,7 @@ def main():
 
     commit = git(args.rag_dir, "rev-parse", "--short", "HEAD")
     dirty = bool(git(args.rag_dir, "status", "--porcelain", "--untracked-files=no"))
+    fp = fingerprint(args.rag_dir)
     if dirty:
         print("WARNING: the RAG repo has uncommitted changes to tracked files.")
     config = TargetConfig(
@@ -97,7 +123,13 @@ def main():
         if old["suite_hash"] != suite_hash:
             raise SystemExit("This run used a different suite. Use a new run id.")
         if old["rag_commit"] != commit:
-            raise SystemExit("This run used RAG commit " + old["rag_commit"] + ". Use a new run id.")
+            am = find_amendment(run_dir, commit)
+            if am is None:
+                raise SystemExit("This run used RAG commit " + old["rag_commit"] + ". Add an amendment or use a new run id.")
+            if am.get("code_fingerprint") and am["code_fingerprint"] != fp:
+                raise SystemExit("The RAG code or data differs from the amendment fingerprint.")
+        if old.get("code_fingerprint") and old["code_fingerprint"] != fp:
+            raise SystemExit("The RAG code or data changed since this run started. Use a new run id.")
     else:
         meta = {
             "run_id": args.run_id,
@@ -110,6 +142,7 @@ def main():
             "rag_commit": commit,
             "rag_dirty": dirty,
             "rag_url": rag_adapter.BASE_URL,
+            "code_fingerprint": fp,
         }
         meta_path.write_text(json.dumps(meta, indent=2))
 
@@ -129,6 +162,8 @@ def main():
         return
     print("run", args.run_id, "| suite", version, suite_hash[:12], "| rag", commit)
     print(len(todo), "calls to make,", len(ok_done), "already done")
+    if args.dry_run:
+        return
 
     pacer = Pacer(args.per_minute, args.per_hour)
     client = httpx.Client(timeout=rag_adapter.TIMEOUT)
