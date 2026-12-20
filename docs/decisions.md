@@ -92,3 +92,7 @@ Each unanswerable case was checked by searching the docs. Clean cases (0 files f
 ## 23. Baseline run design (added 2026-12-18)
 - One run id, baseline, with 5 repeats over all 100 cases. The runner completes pass 0 over every case, then pass 1, and so on, so a stop at the daily cap leaves complete passes. The five passes are the five repeated runs for the E6 noise band, using the method in entry 7. Day-to-day variation (provider load, rate-limit retries) is part of the measured noise.
 - Pace: 2 calls per minute, because the Groq token limit of 8000 per minute caused a 503 at a faster pace. Scoring reads saved raw outputs, so scorer changes never require new target calls. A run refuses to resume if the suite hash or the RAG commit differs.
+
+## 24. Runner stop rule and scorer data (added 2026-12-19)
+- The runner no longer stops after 3 failed cases. It waits 10 minutes after 3 failed cases in a row and stops only after 3 cool-downs without a success. Reason: failures arrived in bursts that cleared by themselves.
+- The rule scorer and the fact matcher are designed and tested on tuning-side cases only. I do not read holdout answers while building them.

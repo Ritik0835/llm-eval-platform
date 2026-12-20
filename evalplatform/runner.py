@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--per-hour", type=int, default=38)
     ap.add_argument("--max-attempts", type=int, default=3)
     ap.add_argument("--stop-after", type=int, default=3)
+    ap.add_argument("--cooldown", type=int, default=600)
+    ap.add_argument("--max-cooldowns", type=int, default=3)
     ap.add_argument("--rag-dir", default=str(Path.home() / "fastapi-docs-rag"))
     ap.add_argument("--model", default="openai/gpt-oss-120b")
     ap.add_argument("--chunk-size", type=int, default=400)
@@ -171,7 +173,7 @@ def main():
     warm = rag_adapter.ask(WARMUP_QUESTION, client)
     print("warm-up:", "ok" if warm.ok else "failed: " + str(warm.error)[:80])
 
-    ok_n = fail_n = in_row = 0
+    ok_n = fail_n = in_row = cooldowns = 0
     try:
         for i, (rep, case) in enumerate(todo, 1):
             key = (case.id, rep)
@@ -204,6 +206,7 @@ def main():
             if result.ok:
                 ok_n += 1
                 in_row = 0
+                cooldowns = 0
             else:
                 fail_n += 1
                 in_row += 1
@@ -212,9 +215,14 @@ def main():
                 f"refused={result.refused} {result.client_latency_ms} ms"
             )
             if in_row >= args.stop_after:
-                print("Stopping:", in_row, "cases in a row failed. Likely the daily cap.")
-                print("Run the same command again later to resume.")
-                break
+                cooldowns += 1
+                if cooldowns > args.max_cooldowns:
+                    print("Stopping:", args.max_cooldowns, "cool-downs without a success. Likely the daily cap.")
+                    print("Run the same command again later to resume.")
+                    break
+                print("  cooling down", args.cooldown, "s after", in_row, "failed cases in a row (", cooldowns, "of", args.max_cooldowns, ")")
+                time.sleep(args.cooldown)
+                in_row = 0
     except KeyboardInterrupt:
         print("Interrupted. Everything so far is saved; rerun to resume.")
     print("done this session:", ok_n, "ok,", fail_n, "failed. Records:", records_path)
