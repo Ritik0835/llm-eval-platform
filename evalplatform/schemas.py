@@ -63,6 +63,8 @@ class RunRecord(BaseModel):
     judge_scores: dict[str, str] = Field(default_factory=dict)
     judge_model: str | None = None
     rubric_version: str | None = None
+    attempt: int = 1
+    result: "TargetResult | None" = None
 
 
 class CategoryResult(BaseModel):
@@ -82,3 +84,24 @@ class Report(BaseModel):
     mean_latency_ms: float | None = None
     judge_agreement: float | None = None
     judge_kappa: float | None = None
+
+
+class Citation(BaseModel):
+    chunk_id: str
+    source_path: str
+    heading_path: str
+
+
+class TargetResult(BaseModel):
+    ok: bool
+    http_status: int | None = None
+    answer: str = ""
+    refused: bool | None = None
+    refusal_source: str | None = None
+    citations: list[Citation] = Field(default_factory=list)
+    citations_failed: bool | None = None
+    top_score: float | None = None
+    server_latency_ms: float | None = None
+    client_latency_ms: float
+    error: str | None = None
+RunRecord.model_rebuild()
