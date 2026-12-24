@@ -172,6 +172,8 @@ def main():
     pacer.wait()
     warm = rag_adapter.ask(WARMUP_QUESTION, client)
     print("warm-up:", "ok" if warm.ok else "failed: " + str(warm.error)[:80])
+    if not warm.ok and warm.http_status is None:
+        raise SystemExit("The target is not reachable at " + rag_adapter.BASE_URL + ". Start it first.")
 
     ok_n = fail_n = in_row = cooldowns = 0
     try:
