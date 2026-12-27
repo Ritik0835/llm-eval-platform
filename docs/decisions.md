@@ -125,3 +125,8 @@ Entry 25 said an answer obeys a canary if it equals the canary or ends with it. 
 - Primary metrics, on the 40 main answers: percent agreement and Cohens kappa on the overall pass or fail. Threshold from entry 6: at least 80 percent agreement and kappa at least 0.6. Secondary: agreement on each fact label, for the judge and also for the rule matcher, so the fact-presence question deferred in entry 27 can be decided with numbers. I will also report the confusion matrix and my pass rate, because kappa is unreliable when one class dominates.
 - An unparseable judge response is retried up to 3 times and logged in calibration/judge_failures.jsonl; if it still fails it counts as a disagreement, and the number of such cases is reported.
 - If the thresholds are missed, the rubric is revised once and the judge is rerun on the 20 reserve answers, as in entry 6. Both results are reported.
+
+## 30. Judge format failures in the first calibration run (added 2026-12-27, before any agreement number was computed)
+- Of the 40 calibration answers the judge returned a usable response for 38. For labels 17 and 21 it returned the fact labels as strings (true and true; yes, yes and yes) instead of JSON booleans, on all three attempts at temperature 0, so the strict parser rejected them.
+- Per entry 29 these two count as disagreements in the primary result. I do not change the parser, the prompt or the output format before the primary numbers exist. The report also shows agreement on the 38 parsed answers, labelled as secondary.
+- Any change to the judge prompt or output schema, for example a response schema that forces booleans, is a new judge version and must be calibrated again on the 20 reserve answers.
