@@ -2,7 +2,7 @@
 
 A test harness that answers one question: **after I change a prompt, a model or a retrieval setting, did my LLM application get better or worse, and is the change bigger than normal run-to-run noise?**
 
-> **Status: work in progress.** The suite, the runner and the rule scorer are built. The judge calibration, noise band, CI gate and comparison results are planned and are not claimed here until they are measured. See the status table below.
+> **Work in progress.** The offline CI gate caught a deliberate citation regression and passed after the revert. Live baseline collection and a comparison of two RAG configurations are pending.
 
 ## The problem
 
@@ -13,9 +13,9 @@ LLM applications change often and fail quietly. Spot-checking a few questions ca
 ```
 versioned test suite (frozen, SHA-256 hashed)
   -> runner: calls the target endpoint, N repeats per case, saves every raw output
-  -> scorers: rules (format, refusal, citations, facts, injection canary) + LLM judge
-  -> results store -> comparator using the measured noise band
-  -> markdown reports -> CI gate (smoke subset, no paid calls)
+  -> deterministic rule scores -> SQLite -> category comparisons after baseline acceptance
+  -> separate advisory judge calibration against human labels
+  -> separate offline CI replay of 20 recorded answers -> Markdown evidence
 ```
 
 Not in scope for version 1: a web dashboard, multiple apps, automatic prompt tuning. Those were rejected on purpose and the reasons are in `docs/decisions.md`.
@@ -25,40 +25,47 @@ Not in scope for version 1: a web dashboard, multiple apps, automatic prompt tun
 - **Test suite v1.0, frozen.** 100 cases in five categories: answerable (50), unanswerable (15), multi-fact (15), citation-required (10), adversarial (10, false premises and hidden instructions). 80 cases are for tuning and 20 are a holdout that is reported separately. The hash is in `suite/v1/SUITE_HASH.txt`, and any edit means version 1.1.
 - **Every case was checked by hand** against the documentation text, and every gold section is audited by `tools/audit_suite.py`.
 - **A runner** that calls the target's `POST /ask`, repeats each case, paces calls under rate limits, records every attempt including failures, resumes after an interruption, and refuses to continue if the suite hash or the target's code changed unless a documented amendment exists.
-- **A rule scorer** with unit tests: format, exact refusal sentence, citation validity, gold-section citation, required facts by token overlap, and a check for obeyed prompt injections.
+- **A rule scorer** with unit tests: format, normalized refusal text, citation validity, gold-section citation, required facts by token overlap, and a check for obeyed prompt injections.
 - **A decision log** (`docs/decisions.md`) where thresholds and methods were written before any scores existed.
 
 ## First target and judge
 
-The first target is my own RAG application over the FastAPI documentation (hybrid retrieval, a reranker, and a Groq `openai/gpt-oss-120b` generator). The judge will be a Google Gemini model, deliberately a different provider from the generator.
+The first target is my own RAG application over the FastAPI documentation (hybrid retrieval, a reranker, and a Groq `openai/gpt-oss-120b` generator). The advisory judge is Gemini 3.1 Flash Lite.
 
-## Status
+## CI evidence
 
-| Part | State |
-|---|---|
-| Frozen 100-case suite with holdout | done |
-| Runner with pacing, retries and resume | done |
-| Rule scorer with unit tests | done |
-| Judge calibration: 40 blind human labels, percent agreement and Cohen's kappa (thresholds fixed in advance: 80% and 0.6) | in progress |
-| Noise band from 5 repeated baseline runs | planned |
-| Results store, comparison and reports | planned |
-| CI gate and a deliberate regression it must catch | planned |
-| Two-configuration comparison with holdout reported separately | planned |
-| Docker image and deployment | planned |
+[PR #10](https://github.com/Ritik0835/llm-eval-platform/pull/10) removed citation metadata from four recorded answers and then restored it.
 
-Results (judge agreement, noise band, regression test, comparison) will be added here when they exist.
+| Run | Citation cases passing | Gate | Evidence |
+|---|---:|---|---|
+| [Original](https://github.com/Ritik0835/llm-eval-platform/actions/runs/52211523083) | 3/4 | Pass | Fixed reference |
+| [Removal](https://github.com/Ritik0835/llm-eval-platform/actions/runs/52212238545) | 0/4 | Fail | [Failure log](reports/ci_failure.md) |
+| [Revert](https://github.com/Ritik0835/llm-eval-platform/actions/runs/52212626084) | 3/4 | Pass | [Recovery log](reports/ci_recovery.md) |
 
-## Limitations so far
+The [offline gate](docs/E8.md) replays four tuning cases per category. A pass means no previously true check was lost. Three of the 20 answers already fail the overall rule score. All four citation cases lost individual checks during removal. Changes to a live model or prompt require new recordings.
 
-The full list will be in `docs/LIMITATIONS.md`. Known already:
+## Calibration and live evaluation
 
-- 53 of the 80 tuning cases come from LLM-generated questions that were used to tune the RAG app, so scores on them are optimistic. The holdout is the check.
-- The holdout has 20 cases, so one case moves a rate by 5 points.
-- The LLM judge is imperfect. Its agreement with human labels will be reported, including any failed first attempt.
-- Free-tier rate limits make a full run take hours, and the target does not report token counts.
-- Early scoring showed the rule-based fact matcher is too strict on paraphrased answers. Whether the matcher or the judge decides fact presence will be chosen from measured agreement with my labels.
+| Attempt | Answers | Agreement | Cohen’s κ | Invalid outputs |
+|---|---:|---:|---:|---:|
+| [First](calibration/calibration_report.md) | 40 | 40% | 0.091 | 2 |
+| [Second](calibration/calibration_report_v2.md) | 20 | 70% | −0.091 | 0 |
 
-## Reproduce what exists
+Neither attempt met both thresholds of 80% agreement and κ ≥ 0.60. The judge stays advisory. [SQLite storage and comparison](docs/E7.md) support incremental imports and deterministic scoring. A five-repeat baseline is required before accepting noise bands. See [limitations](docs/LIMITATIONS.md).
+
+## Docker smoke test
+
+Build from the repository root. The build downloads dependencies. The default command replays the fixed recordings without network access.
+
+```sh
+docker build -t llm-eval:local .
+docker run --rm --network none llm-eval:local
+docker run --rm --network none llm-eval:local python tools/smoke_drill.py
+```
+
+See [container usage](docs/container.md) for runner instructions.
+
+## Local tests
 
 ```bash
 python -m venv .venv
