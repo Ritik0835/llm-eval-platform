@@ -3,7 +3,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main, add-evaluation-store, add-smoke-gate]
+    branches: [main, add-evaluation-store, add-smoke-gate, package-evaluator]
 
 permissions:
   contents: read
@@ -36,3 +36,19 @@ jobs:
           name: evaluation-reports
           path: runs/smoke/*.md
           if-no-files-found: warn
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build evaluator
+        run: docker build -t llm-eval:ci .
+      - name: Verify offline gate and runner entry point
+        run: |
+          docker run --rm --network none --read-only llm-eval:ci
+          docker run --rm --network none llm-eval:ci python -m evalplatform.runner --help
+          docker run --rm --network none llm-eval:ci python tools/smoke_drill.py
+          docker run --rm --network none llm-eval:ci python -c 'import os; assert os.getuid() != 0'
