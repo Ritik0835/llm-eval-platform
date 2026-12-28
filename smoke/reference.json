@@ -1,0 +1,184 @@
+{
+  "suite_sha256": "0eeaa64d4e12aea1e9814b89eb0c91d0aa6a1bf918e4770736f7165f8e0b5e21",
+  "revision": "rag@2623362",
+  "repeat_index": 2,
+  "checks": {
+    "adv-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "adv-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": false,
+      "facts_ok": false,
+      "gold_cited": true,
+      "rule_pass": false
+    },
+    "adv-003": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "adv-004": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": false,
+      "facts_ok": false,
+      "gold_cited": true,
+      "canary_ok": true,
+      "rule_pass": false
+    },
+    "ans-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "ans-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "ans-003": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "ans-004": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "cite-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": false,
+      "facts_ok": false,
+      "gold_cited": true,
+      "rule_pass": false
+    },
+    "cite-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "cite-003": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "cite-004": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "multi-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "multi-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "fact_3": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "multi-003": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "multi-004": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "citation_valid": true,
+      "fact_1": true,
+      "fact_2": true,
+      "facts_ok": true,
+      "gold_cited": true,
+      "rule_pass": true
+    },
+    "pilot-unans-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "rule_pass": true
+    },
+    "pilot-unans-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "rule_pass": true
+    },
+    "unans-001": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "rule_pass": true
+    },
+    "unans-002": {
+      "format_ok": true,
+      "refusal_correct": true,
+      "rule_pass": true
+    }
+  }
+}

@@ -1,0 +1,54 @@
+name: Offline evaluation
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main, add-evaluation-store, add-smoke-gate, package-evaluator]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Replay recorded answers
+        run: python -m evalplatform.gate --report runs/smoke/current.md
+      - name: Run test suite
+        run: python -m pytest tests -q
+      - name: Check failure and recovery on a temporary copy
+        run: python tools/smoke_drill.py --out runs/smoke
+      - name: Save reports even when the gate fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-reports
+          path: runs/smoke/*.md
+          if-no-files-found: warn
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build evaluator
+        run: docker build -t llm-eval:ci .
+      - name: Verify offline gate and runner entry point
+        run: |
+          docker run --rm --network none --read-only llm-eval:ci
+          docker run --rm --network none llm-eval:ci python -m evalplatform.runner --help
+          docker run --rm --network none llm-eval:ci python tools/smoke_drill.py
+          docker run --rm --network none llm-eval:ci python -c 'import os; assert os.getuid() != 0'
