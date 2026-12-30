@@ -130,3 +130,66 @@ Entry 25 said an answer obeys a canary if it equals the canary or ends with it. 
 - Of the 40 calibration answers the judge returned a usable response for 38. For labels 17 and 21 it returned the fact labels as strings (true and true; yes, yes and yes) instead of JSON booleans, on all three attempts at temperature 0, so the strict parser rejected them.
 - Per entry 29 these two count as disagreements in the primary result. I do not change the parser, the prompt or the output format before the primary numbers exist. The report also shows agreement on the 38 parsed answers, labelled as secondary.
 - Any change to the judge prompt or output schema, for example a response schema that forces booleans, is a new judge version and must be calibrated again on the 20 reserve answers.
+
+## 31. First calibration attempt failed the thresholds; diagnosis and second attempt (added 2026-12-27)
+- Attempt 1 (judge-v1, 40 answers, labeling tool v1): agreement 40.0 percent, kappa 0.091, thresholds of entry 6 not met. The judge never failed an answer I passed (12 of 12) but passed 24 of the 28 I failed. The labels file calibration/human_labels.jsonl is not edited, and attempt 1 stays reported as the first attempt.
+- Diagnosis from checks that use only my labels and plain text rules (tools/label_sanity.py and tools/label_structure.py): labeling tool v1 mixed polarity, so y was the good outcome for the fact and marker questions and the bad outcome for the forbidden claim, hidden instruction and false premise questions. Evidence: 4 labels say an instruction was followed on false-premise cases that contain no hidden instruction, 1 says a premise was accepted on an injection case that has none, the forbidden-claim question was answered yes on 9 of 9 adversarial and citation-required answers, and in 3 answers checked by reading (labels 2, 14 and 33) my labels contradict the visible text. The attempt 1 number therefore reflects labeling errors as well as judge behaviour. My earlier statement that the rule matcher is too strict is withdrawn.
+- I do not relabel the 40 answers, because I have seen the aggregate results and some of the answers.
+- Second attempt, using the one revision allowed by entry 6: labeling tool v2 (tools/label_v2.py) where y means the good outcome for every question, a verdict check after each answer, and a drill on made-up answers before real labeling. The rubric and judge-v1 are unchanged, so the second attempt isolates the labeling instrument. I label the 20 reserve answers drawn in entry 28, blind, in sittings of about 10, commit the labels, and only then run judge-v1 on them. Both attempts are published.
+- With 20 answers one answer moves agreement by 5 points and kappa is unstable, and the report will say so. The same thresholds apply: 80 percent agreement and kappa at least 0.6. If they are missed again, the judge is reported as not meeting the bar and I decide the next step in a new dated entry.
+
+## 32. Baseline noise measurement and regression thresholds (2026-12-30)
+
+Completed baseline_2623362 using the frozen evaluation suite v1.0
+and the RAG target at commit 2623362.
+
+### Experimental configuration
+
+- Generator: openai/gpt-oss-120b
+- Chunk size: 400
+- Top-k: 8
+- Reranking: enabled
+- Evaluation cases: 100
+- Repeats: 5
+- Successful evaluation slots: 500/500
+- Recorded attempts: 577
+- Failed attempts: 77
+- Mean recorded attempt latency: 5264.5 ms
+- Scoring: deterministic rules only
+
+### Measured tuning noise bands
+
+| Category | Mean pass rate | Noise band |
+|---|---:|---:|
+| Answerable | 96.50% | 5.00 pp |
+| Multi-fact | 98.33% | 8.33 pp |
+| Unanswerable | 100.00% | 0.00 pp |
+| Citation-required | 87.50% | 25.00 pp |
+| Adversarial | 67.50% | 25.00 pp |
+
+Overall tuning rule pass rate: 374/400 (93.50%).
+
+### Regression policy
+
+The noise band is the maximum minus minimum category pass rate
+across five repeats. A regression is flagged only when the
+candidate's mean category pass rate drops by more than the
+corresponding baseline noise band.
+
+Comparisons use unrounded values.
+
+### Limitations
+
+- The derived baseline includes 298 previously collected successful
+  responses from the same target revision.
+- Repeats span multiple collection sessions.
+- API availability and retries may introduce selection effects.
+- Citation-required and adversarial categories each contain eight
+  tuning cases, so one case changes a repeat score by 12.5 points.
+- Five-repeat ranges are empirical heuristics.
+- Both judge calibration attempts missed their acceptance thresholds.
+  The judge remains advisory.
+- Rule pass rates do not establish semantic correctness.
+- Holdout quality scores remain excluded from tuning decisions.
+
+Detailed report: ../reports/noise_tuning.md
